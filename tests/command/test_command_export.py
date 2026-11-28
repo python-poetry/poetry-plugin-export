@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from cleo.io.outputs.output import Verbosity
 from poetry.core.packages.dependency_group import MAIN_GROUP
 from poetry.core.packages.package import Package
 from poetry.repositories import Repository
@@ -384,3 +385,22 @@ def test_export_pylock_toml_invalid_file_names(
         "The output file for pylock.toml export must be named"
         in tester.io.fetch_error()
     )
+
+
+@pytest.mark.parametrize(
+    "verbosity",
+    [Verbosity.VERBOSE, Verbosity.VERY_VERBOSE, Verbosity.DEBUG],
+)
+def test_export_locks_with_verbosity_if_no_lock_file(
+    tester: CommandTester, poetry: Poetry, tmp_path: Path, verbosity: Verbosity
+) -> None:
+    from tests.helpers import as_cwd
+
+    assert not poetry.locker.lock.exists()
+    with as_cwd(tmp_path):
+        status = tester.execute("--output requirements.txt", verbosity=verbosity)
+
+    assert status == 0
+    assert "The lock file does not exist. Locking." in tester.io.fetch_error()
+    assert poetry.locker.lock.exists()
+    assert (tmp_path / "requirements.txt").exists()
