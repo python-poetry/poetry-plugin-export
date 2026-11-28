@@ -110,13 +110,13 @@ class ExportCommand(GroupCommand):
             self.line_error("<comment>The lock file does not exist. Locking.</comment>")
             options = []
             if self.io.is_debug():
-                options.append(("-vvv", None))
+                options.append("-vvv")
             elif self.io.is_very_verbose():
-                options.append(("-vv", None))
+                options.append("-vv")
             elif self.io.is_verbose():
-                options.append(("-v", None))
+                options.append("-v")
 
-            self.call("lock", " ".join(options))  # type: ignore[arg-type]
+            self.call("lock", " ".join(options))
 
         if not locker.is_fresh():
             self.line_error(
