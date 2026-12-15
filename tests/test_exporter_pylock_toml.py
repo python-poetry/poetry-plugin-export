@@ -180,7 +180,7 @@ def test_exporter_locks_exported_groups_and_extras(
     poetry.locker.mock_lock_data(lock_data)  # type: ignore[attr-defined]
 
     exporter = Exporter(poetry, NullIO())
-    exporter.only_groups([DEV_GROUP])
+    exporter.only_groups(iter([DEV_GROUP]))
     exporter.with_extras([canonicalize_name("extra1"), canonicalize_name("extra2")])
 
     exporter.export("pylock.toml", tmp_path, "pylock.toml")
