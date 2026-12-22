@@ -210,7 +210,7 @@ class Exporter:
         if indexes and self._with_urls:
             # If we have extra indexes, we add them to the beginning of the output
             indexes_header = ""
-            has_pypi_repository = any(
+            use_index_url = not any(
                 r.name.lower() == "pypi" for r in self._poetry.pool.all_repositories
             )
             # Iterate over repositories so that we get the repository with the highest
@@ -230,11 +230,9 @@ class Exporter:
                 parsed_url = urllib.parse.urlsplit(url)
                 if parsed_url.scheme == "http":
                     indexes_header += f"--trusted-host {parsed_url.netloc}\n"
-                if (
-                    not has_pypi_repository
-                    and repository is self._poetry.pool.repositories[0]
-                ):
+                if use_index_url:
                     indexes_header += f"--index-url {url}\n"
+                    use_index_url = False
                 else:
                     indexes_header += f"--extra-index-url {url}\n"
 

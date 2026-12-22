@@ -3132,6 +3132,14 @@ typer==0.9.0 ; python_version >= "3.11" and python_version < "4.0"
 @pytest.mark.parametrize(
     ("priorities", "expected"),
     [
+        (
+            [
+                ("unused", Priority.PRIMARY),
+                ("custom-b", Priority.PRIMARY),
+                ("custom-a", Priority.EXPLICIT),
+            ],
+            ("b", "a"),
+        ),
         ([("custom-a", Priority.PRIMARY), ("custom-b", Priority.PRIMARY)], ("a", "b")),
         ([("custom-b", Priority.PRIMARY), ("custom-a", Priority.PRIMARY)], ("b", "a")),
         (
