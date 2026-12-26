@@ -199,6 +199,19 @@ def test_export_groups(
     assert tester.io.fetch_output() == expected
 
 
+def test_export_deprecated_dev_option_includes_dev_group(
+    tester: CommandTester, do_lock: None
+) -> None:
+    tester.execute("--dev")
+
+    assert tester.io.fetch_output() == (
+        f"baz==2.0.0 ; {MARKER_PY}\nfoo==1.0.0 ; {MARKER_PY}\n"
+    )
+    error = tester.io.fetch_error()
+    assert "deprecated" in error
+    assert "--with dev" in error
+
+
 @pytest.mark.parametrize(
     "extras, expected",
     [

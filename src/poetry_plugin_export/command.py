@@ -168,6 +168,23 @@ class ExportCommand(GroupCommand):
             else self.activated_groups
         )
 
+        if self.option("dev"):
+            self.line_error(
+                "<warning>The `<fg=yellow;options=bold>--dev</>` option is"
+                " deprecated, use the `<fg=yellow;options=bold>--with dev</>`"
+                " notation instead.</warning>"
+            )
+            if not self.option("only"):
+                without_groups = {
+                    canonicalize_name(group.strip())
+                    for value in self.option("without")
+                    for group in value.split(",")
+                }
+                dev_group = canonicalize_name("dev")
+                if dev_group not in without_groups:
+                    groups = set(groups)
+                    groups.add(dev_group)
+
         exporter = Exporter(self.poetry, self.io)
         exporter.only_groups(list(groups))
         exporter.with_extras(list(extras))
