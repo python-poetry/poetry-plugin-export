@@ -7,6 +7,8 @@ from unittest.mock import Mock
 
 import pytest
 
+from cleo.io.outputs.output import Verbosity
+from cleo.testers.application_tester import ApplicationTester
 from poetry.core.packages.dependency_group import MAIN_GROUP
 from poetry.core.packages.package import Package
 from poetry.repositories import Repository
@@ -23,6 +25,7 @@ if TYPE_CHECKING:
     from poetry.poetry import Poetry
     from pytest_mock import MockerFixture
 
+    from tests.helpers import PoetryTestApplication
     from tests.types import CommandTesterFactory
     from tests.types import ProjectFactory
 
@@ -121,6 +124,26 @@ def test_export_exports_requirements_txt_file_locks_if_no_lock_file(
     assert not poetry.locker.lock.exists()
     _export_requirements(tester, poetry, tmp_path)
     assert "The lock file does not exist. Locking." in tester.io.fetch_error()
+
+
+@pytest.mark.parametrize(
+    "flag, verbosity",
+    [
+        ("-q", Verbosity.QUIET),
+        ("-v", Verbosity.VERBOSE),
+        ("-vv", Verbosity.VERY_VERBOSE),
+        ("-vvv", Verbosity.DEBUG),
+    ],
+)
+def test_export_preserves_verbosity_when_locking(
+    app: PoetryTestApplication, flag: str, verbosity: Verbosity
+) -> None:
+    app.catch_exceptions(False)
+    tester = ApplicationTester(app)
+
+    assert tester.execute(f"export {flag}") == 0
+    assert app.get("lock").io.output.verbosity == verbosity
+    assert app.poetry.locker.lock.exists()
 
 
 def test_export_exports_requirements_txt_uses_lock_file(

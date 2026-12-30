@@ -108,15 +108,7 @@ class ExportCommand(GroupCommand):
         locker = self.poetry.locker
         if not locker.is_locked():
             self.line_error("<comment>The lock file does not exist. Locking.</comment>")
-            options = []
-            if self.io.is_debug():
-                options.append(("-vvv", None))
-            elif self.io.is_very_verbose():
-                options.append(("-vv", None))
-            elif self.io.is_verbose():
-                options.append(("-v", None))
-
-            self.call("lock", " ".join(options))  # type: ignore[arg-type]
+            self.call("lock")
 
         if not locker.is_fresh():
             self.line_error(
